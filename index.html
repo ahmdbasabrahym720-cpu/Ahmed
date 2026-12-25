@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة المصاريف والباركود الاحترافي</title>
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <!-- الشريط العلوي -->
+  <header class="app-header">
+    <div class="header-right">
+      <div class="logo-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+          <path d="M2 10h20M7 15h4"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="app-title">نظام إدارة المصاريف والباركود</h1>
+        <p class="app-subtitle" id="currentDayLabel">جاري تحميل التاريخ...</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- أداة اختيار اليوم والتاريخ -->
+      <div class="date-control-group" title="تحديد اليوم لعرض وتخزين مصاريفه بشكل مستقل">
+        <button type="button" class="icon-btn" id="prevDayBtn" aria-label="اليوم السابق" title="اليوم السابق">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="date-picker-wrapper">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <input type="date" id="selectedDate" aria-label="تحديد التاريخ" />
+        </div>
+        <button type="button" class="icon-btn" id="nextDayBtn" aria-label="اليوم التالي" title="اليوم التالي">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="btn-today" id="todayBtn">اليوم</button>
+      </div>
+
+      <!-- زر الوضع الليلي / النهاري -->
+      <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="تبديل المظهر" title="تبديل الوضع الليلي/النهاري">
+        <svg class="sun-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- شريط التنقل بين الصفحات -->
+  <nav class="nav-tabs" role="tablist" aria-label="أقسام النظام">
+    <button type="button" class="nav-tab active" data-page="summary" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path>
+      </svg>
+      <span>الإجمالي والتفاصيل</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="wallet" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+        <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+      </svg>
+      <span>محفظة</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="instapay" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span>إنستا باي</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="fawry" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="9" x2="18" y2="9"></line>
+        <line x1="6" y1="14" x2="12" y2="14"></line>
+      </svg>
+      <span>فوري</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="merchants" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>التجار</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="barcode" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path>
+        <path d="M17 5v14"></path><path d="M21 5v14"></path>
+      </svg>
+      <span>الباركود والأصناف</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-page="help" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>المساعدة والنسخ</span>
+    </button>
+  </nav>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container">
+    <!-- ==================== 1. صفحة الإجمالي والتفاصيل ==================== -->
+    <section id="page-summary" class="page active">
+      <div class="section-header">
+        <div>
+          <h2>ملخص وإجمالي اليوم</h2>
+          <p class="muted">يعرض جميع المصاريف المسجلة في التاريخ المحدد فقط</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline" id="exportDayCsvBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            تصدير اليوم (Excel/CSV)
+          </button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            طباعة التقرير
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات الإجماليات -->
+      <div class="kpi-grid">
+        <div class="kpi-card total-grand">
+          <div class="kpi-top">
+            <span>الإجمالي الكلي لليوم</span>
+            <span class="badge-pill">الكل</span>
+          </div>
+          <div class="kpi-value" id="kpi-total">0.00 ج.م</div>
+          <div class="kpi-foot" id="kpi-count">0 عملية مسجلة</div>
+        </div>
+
+        <div class="kpi-card kpi-wallet" data-goto="wallet">
+          <div class="kpi-top"><span>محفظة إلكترونية</span><span class="dot wallet"></span></div>
+          <div class="kpi-value" id="kpi-wallet">0.00 ج.م</div>
+          <div class="kpi-foot" id="kpi-wallet-count">0 عملية</div>
+        </div>
+
+        <div class="kpi-card kpi-instapay" data-goto="instapay">
+          <div class="kpi-top"><span>إنستا باي (InstaPay)</span><span class="dot instapay"></span></div>
+          <div class="kpi-value" id="kpi-instapay">0.00 ج.م</div>
+          <div class="kpi-foot" id="kpi-instapay-count">0 عملية</div>
+        </div>
+
+        <div class="kpi-card kpi-fawry" data-goto="fawry">
+          <div class="kpi-top"><span>فوري (Fawry)</span><span class="dot fawry"></span></div>
+          <div class="kpi-value" id="kpi-fawry">0.00 ج.م</div>
+          <div class="kpi-foot" id="kpi-fawry-count">0 عملية</div>
+        </div>
+
+        <div class="kpi-card kpi-merchants" data-goto="merchants">
+          <div class="kpi-top"><span>حسابات التجار</span><span class="dot merchants"></span></div>
+          <div class="kpi-value" id="kpi-merchants">0.00 ج.م</div>
+          <div class="kpi-foot" id="kpi-merchants-count">0 عملية</div>
+        </div>
+      </div>
+
+      <!-- شريط التوزيع النسبي -->
+      <div class="card distribution-card">
+        <div class="card-title-row">
+          <h3>التوزيع النسبي لمصاريف اليوم</h3>
+          <span class="muted" id="distSummaryText">لا توجد بيانات بعد</span>
+        </div>
+        <div class="progress-stacked" id="stackedBar"></div>
+        <div class="legend-row">
+          <span><i class="dot wallet"></i> محفظة</span>
+          <span><i class="dot instapay"></i> إنستا باي</span>
+          <span><i class="dot fawry"></i> فوري</span>
+          <span><i class="dot merchants"></i> التجار</span>
+        </div>
+      </div>
+
+      <!-- جدول التفاصيل الشاملة لليوم -->
+      <div class="card">
+        <div class="table-toolbar">
+          <h3>سجل تفاصيل مصاريف اليوم</h3>
+          <div class="filter-group">
+            <select id="summaryCategoryFilter" class="form-control">
+              <option value="all">جميع الأقسام</option>
+              <option value="wallet">محفظة</option>
+              <option value="instapay">إنستا باي</option>
+              <option value="fawry">فوري</option>
+              <option value="merchants">التجار</option>
+            </select>
+            <input type="search" id="summarySearchInput" class="form-control" placeholder="بحث بالبيان، اسم التاجر، أو الملاحظات..." />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>القسم</th>
+                <th>التفاصيل / اسم التاجر</th>
+                <th>المبلغ</th>
+                <th>الوقت</th>
+                <th>ملاحظات</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. صفحة محفظة ==================== -->
+    <section id="page-wallet" class="page">
+      <div class="category-layout" data-category="wallet"></div>
+    </section>
+
+    <!-- ==================== 3. صفحة إنستا باي ==================== -->
+    <section id="page-instapay" class="page">
+      <div class="category-layout" data-category="instapay"></div>
+    </section>
+
+    <!-- ==================== 4. صفحة فوري ==================== -->
+    <section id="page-fawry" class="page">
+      <div class="category-layout" data-category="fawry"></div>
+    </section>
+
+    <!-- ==================== 5. صفحة التجار ==================== -->
+    <section id="page-merchants" class="page">
+      <div class="category-layout" data-category="merchants"></div>
+    </section>
+
+    <!-- ==================== 6. صفحة الباركود والأصناف (قاعدة دائمة مشتركة) ==================== -->
+    <section id="page-barcode" class="page">
+      <div class="section-header">
+        <div>
+          <h2>قاعدة بيانات الباركود والأصناف</h2>
+          <p class="muted">هذه القائمة دائمة ومشتركة لجميع الأيام ولا تتأثر بتغيير التاريخ</p>
+        </div>
+        <div class="badge-permanent">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          حفظ دائم مستقل عن التاريخ
+        </div>
+      </div>
+
+      <div class="grid-two-col">
+        <!-- نموذج إضافة / البحث السريع عن باركود -->
+        <div class="card">
+          <h3>إضافة صنف جديد أو مسح باركود</h3>
+          <form id="barcodeForm" class="styled-form">
+            <div class="form-group">
+              <label for="barcodeInput">رقم الباركود <span class="req">*</span></label>
+              <div class="input-with-btn">
+                <input type="text" id="barcodeInput" class="form-control" placeholder="امسح الباركود بالقارئ أو اكتبه هنا..." required autocomplete="off" />
+                <button type="button" class="btn btn-secondary" id="generateBarcodeBtn" title="توليد رقم باركود عشوائي">توليد رقم</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="itemNameInput">اسم الصنف <span class="req">*</span></label>
+              <input type="text" id="itemNameInput" class="form-control" placeholder="مثال: سكر الأسرة 1 كجم / شاي العروسة..." required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="itemPriceInput">السعر الاسترشادي (اختياري)</label>
+                <input type="number" step="0.01" min="0" id="itemPriceInput" class="form-control" placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label for="itemCategoryInput">التصنيف (اختياري)</label>
+                <input type="text" id="itemCategoryInput" class="form-control" placeholder="مثال: بقالة، منظفات..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              حفظ الصنف في قاعدة الباركود
+            </button>
+          </form>
+        </div>
+
+        <!-- جدول الأصناف المسجلة -->
+        <div class="card">
+          <div class="table-toolbar">
+            <h3>الأصناف المسجلة (<span id="barcodeTotalCount">0</span>)</h3>
+            <input type="search" id="barcodeSearchInput" class="form-control" placeholder="ابحث بالباركود أو اسم الصنف..." />
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الباركود</th>
+                  <th>اسم الصنف</th>
+                  <th>السعر</th>
+                  <th>التصنيف</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="barcodeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. صفحة المساعدة والنسخ الاحتياطي ==================== -->
+    <section id="page-help" class="page">
+      <div class="section-header">
+        <div>
+          <h2>دليل الاستخدام والنسخ الاحتياطي</h2>
+          <p class="muted">شرح كامل لمميزات النظام وأدوات حماية ونقل بياناتك</p>
+        </div>
+      </div>
+
+      <!-- أدوات النسخ الاحتياطي والاستعادة -->
+      <div class="card backup-card">
+        <h3>إدارة البيانات والنسخ الاحتياطي (Backup & Restore)</h3>
+        <p class="muted">يتم حفظ جميع البيانات تلقائياً في متصفحك. يُنصح بأخذ نسخة احتياطية دورياً لحفظها على جهازك أو نقلها لجهاز آخر.</p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-primary" id="downloadBackupBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            تحميل نسخة احتياطية شاملة (JSON)
+          </button>
+
+          <label class="btn btn-outline file-upload-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            استعادة نسخة احتياطية
+            <input type="file" id="restoreBackupInput" accept=".json" hidden />
+          </label>
+
+          <button type="button" class="btn btn-danger-outline" id="clearDayBtn">
+            مسح مصاريف اليوم المحدد فقط
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات شرح الاستخدام -->
+      <div class="help-grid">
+        <div class="card help-item">
+          <div class="help-num">1</div>
+          <h3>العزل التلقائي حسب التاريخ</h3>
+          <p>عند اختيار أي تاريخ من الشريط العلوي، يعرض النظام مصاريف هذا اليوم فقط ويخزن أي عملية جديدة بداخله. عند الانتقال ليوم جديد تبدأ صفحة نظيفة تماماً، مع إمكانية الرجوع لأي يوم سابق في أي لحظة.</p>
+        </div>
+
+        <div class="card help-item">
+          <div class="help-num">2</div>
+          <h3>أقسام الصرف الأربعة</h3>
+          <p>تم تخصيص صفحة مستقلة لكل من: <strong>محفظة</strong>، <strong>إنستا باي</strong>، <strong>فوري</strong>، و<strong>التجار</strong> (مع حقل إجباري لاسم التاجر واقتراحات ذكية لأسماء التجار المسجلين سابقاً لتسريع الإدخال).</p>
+        </div>
+
+        <div class="card help-item">
+          <div class="help-num">3</div>
+          <h3>قاعدة الباركود الدائمة</h3>
+          <p>صفحة <strong>الباركود والأصناف</strong> مستقلة تماماً عن التاريخ؛ أي صنف تقوم بحفظه يظل متاحاً بشكل دائم ويمكنك نسخه أو البحث عنه بمسح الباركود في أي وقت.</p>
+        </div>
+
+        <div class="card help-item">
+          <div class="help-num">4</div>
+          <h3>الحفظ التلقائي وتصدير التقارير</h3>
+          <p>كل تعديل أو إضافة تُحفظ لحظياً في ذاكرة المتصفح دون الحاجة لإنترنت. يمكنك أيضاً تصدير تفاصيل أي يوم إلى ملف Excel/CSV أو طباعته مباشرة.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة تعديل عملية -->
+  <div class="modal-backdrop" id="editModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>تعديل بيانات العملية</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="إغلاق">&times;</button>
+      </div>
+      <form id="editExpenseForm" class="styled-form">
+        <input type="hidden" id="editExpenseId" />
+        <div class="form-group" id="editMerchantGroup" style="display:none;">
+          <label for="editMerchantInput">اسم التاجر <span class="req">*</span></label>
+          <input type="text" id="editMerchantInput" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="editTitleInput">البيان / وصف المصروف <span class="req">*</span></label>
+          <input type="text" id="editTitleInput" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="editAmountInput">المبلغ (ج.م) <span class="req">*</span></label>
+          <input type="number" step="0.01" min="0.01" id="editAmountInput" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="editNotesInput">ملاحظات</label>
+          <input type="text" id="editNotesInput" class="form-control" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعارات منبثقة (Toast) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>
